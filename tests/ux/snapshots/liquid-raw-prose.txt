@@ -1,0 +1,56 @@
+$ hugo/raw.md --report json
+[exit 0]
+--- stdout
+{
+  "version": "0.2",
+  "files": [
+    {
+      "file": "hugo/raw.md",
+      "score": {
+        "ari": 1.4,
+        "flesch_kincaid": 7.6,
+        "gunning_fog": 12.5,
+        "consensus": 7.1715,
+        "reading_grade": "Grade 7, easy to read",
+        "sentences": 1,
+        "hard_sentences": 0,
+        "very_hard_sentences": 0,
+        "adverbs": 0,
+        "passive": 0,
+        "complex_phrases": 1,
+        "verdict": "pass",
+        "threshold": null
+      },
+      "findings": [
+        {
+          "start": 49,
+          "end": 56,
+          "line": 1,
+          "column": 50,
+          "end_line": 1,
+          "end_column": 57,
+          "category": "complex-phrase",
+          "color": "purple",
+          "severity": "warn",
+          "message": "Complex phrase: 'utilize', consider 'use'",
+          "analyzer": "complex-phrase",
+          "hint": "Use 'use'.",
+          "excerpt": "utilize"
+        }
+      ]
+    }
+  ],
+  "skipped": [],
+  "errors": [],
+  "summary": {
+    "files": 1,
+    "analyzed": 1,
+    "passed": 1,
+    "failed": 0,
+    "skipped": 0,
+    "errors": 0,
+    "max_grade": null
+  }
+}
+--- stderr
+
