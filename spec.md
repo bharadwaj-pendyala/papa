@@ -56,7 +56,7 @@ Papa composes with Vale and textstat rather than replacing them.
 
 **Goals**
 - One tool that produces the **Hemingway highlight experience** (colored spans + grade panel) from any prose file.
-- Format-agnostic input (Markdown, MDX, txt, reStructuredText, HTML, AsciiDoc) with clean stripping of code/SVG/frontmatter.
+- Format-agnostic input (Markdown, MDX, txt, reStructuredText, HTML, AsciiDoc) with clean stripping of code/SVG/frontmatter. Liquid raw blocks in Markdown are skipped as a unit so literal template delimiters cannot hide the prose that follows.
 - Multiple output surfaces from one analysis: **HTML report, JSON, SARIF, Markdown summary, terminal**.
 - First-class **CI** story: GitHub Action, pre-commit hook, Docker, plus a generic CLI usable from Jenkins/GitLab/CircleCI.
 - An **LLM-ready JSON contract** + an optional `--suggest` mode that asks an LLM to rewrite flagged spans.
