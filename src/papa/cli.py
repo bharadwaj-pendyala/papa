@@ -27,6 +27,7 @@ Examples:
   papa docs/ --report sarif -o papa.sarif
   papa docs/ --report github           annotations in GitHub Actions
   papa docs/ --report markdown         a job summary or PR comment
+  papa docs/ --max-grade 8 --report junit -o papa.xml
 
 Config:
   papa reads [papa] from the nearest papa.toml, or [tool.papa] from
@@ -43,7 +44,7 @@ Exit codes:
 
 
 # Machine formats always write a document, even when no file had prose.
-_ALWAYS_EMIT = ("json", "html", "sarif", "markdown", "github")
+_ALWAYS_EMIT = ("json", "html", "sarif", "markdown", "github", "junit")
 
 
 class _HelpFormatter(argparse.RawDescriptionHelpFormatter):
