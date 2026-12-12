@@ -279,6 +279,7 @@ _JS_WORD = re.compile(r"[\w$]+")
 def _brace_end(text: str, i: int) -> int:
     depth, k = 0, i
     expect_value = True
+    after_dot = False
     while k < len(text):
         ch = text[k]
         if ch in "\"'":
@@ -311,16 +312,18 @@ def _brace_end(text: str, i: int) -> int:
                 expect_value = False
                 continue
         if word := _JS_WORD.match(text, k):
-            # A property like obj.return is a value, even when its name is a keyword.
-            expect_value = expect_value and word.group() in {
+            # In "if (x) return /.../" return starts a value, but obj.return does not.
+            expect_value = not after_dot and word.group() in {
                 "return", "throw", "typeof", "void", "case", "yield", "await",
             }
+            after_dot = False
             k = word.end()
             continue
         if text.startswith(("++", "--"), k):
             k += 2
             continue
         if not ch.isspace():
+            after_dot = ch == "."
             expect_value = ch in "{([,:;?=+-*/%&|^!~<>"
         if ch == "{":
             depth += 1

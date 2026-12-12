@@ -220,7 +220,7 @@ def test_regex_literals_in_mdx_props_are_not_prose():
 
 def test_mdx_division_does_not_eat_the_next_tag_or_its_prose():
     for ratio in ("width / height", "width /* pixels */ / 2", "n++ / 2", "count() / 2",
-                  "`4` / 2", "obj.return / 2", "a / b / c"):
+                  "`4` / 2", "obj.return / 2", "obj. /* field */ return / 2", "a / b / c"):
         mdx = f'<X ratio={{{ratio}}} /> Keep this. <X pattern={{/x/}} />'
         assert _graded(mdx, "mdx").strip() == "Keep this."
 
@@ -228,6 +228,11 @@ def test_mdx_division_does_not_eat_the_next_tag_or_its_prose():
 def test_regex_after_a_comment_and_inside_a_callback():
     mdx = """<X test={value => { return /* matcher */ /[^"]+/.test(value) }} /> Read this."""
     assert _graded(mdx, "mdx").strip() == "Read this."
+
+
+def test_regex_after_return_in_an_unbraced_if():
+    mdx = "<Example test={x => { if (x) return /[^}]+/.test(x); return false; }} /> Keep this."
+    assert _graded(mdx, "mdx").strip() == "Keep this."
 
 
 def test_jsx_text_with_an_apostrophe_inside_an_expression_is_stripped():
