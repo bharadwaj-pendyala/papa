@@ -35,7 +35,7 @@ small:
 - Python package: `papa-lint`
 - Input: Markdown, MDX, and plain text files, folders, quoted globs, and stdin
 - Reports: terminal, concise (`file:line:col`), JSON, self-contained HTML,
-  SARIF, GitHub annotations, and Markdown
+  SARIF, GitHub annotations, Markdown, and JUnit XML
 - GitHub Action and pre-commit hook
 - Config: `papa.toml` or `[tool.papa]` in `pyproject.toml`
 - CI gating: use `--max-grade` or `--baseline` and the process exit code
@@ -264,9 +264,16 @@ pipx run --spec papa-lint papa README.md docs/ --baseline origin/main --report c
 | `sarif` | GitHub code scanning and other SARIF viewers. |
 | `github` | Annotations from any GitHub Actions step. |
 | `markdown` | A job summary or PR comment. |
+| `junit` | Test results for Jenkins and other CI systems. |
 
-In every report, findings are advice. Only a failed `--max-grade` or
-`--max-regression` gate is an error.
+Run `papa docs/ --max-grade 8 --report junit -o papa.xml` and publish
+`papa.xml` as a JUnit report, even if the grade check fails. Each input
+gets a test case. A failed `--max-grade` or `--max-regression` gate produces
+a failure with the grade. Files without prose are skipped and input errors
+appear as errors. Findings are advisory in every report. In JUnit they
+appear in the file's `system-out` with line and column numbers. If inputs share
+a name, later cases get a numeric suffix such as `(2)`. The `file` attribute
+keeps the input path.
 
 ## 🤖 Agents
 
@@ -365,7 +372,7 @@ print(result.score.verdict)
 ## 🗺️ Roadmap
 
 - Per-category budgets for agents, such as a maximum count of passive verbs ([#2](https://github.com/bharadwaj-pendyala/papa/issues/2))
-- GitLab Code Quality and JUnit reports ([#22](https://github.com/bharadwaj-pendyala/papa/issues/22), [#23](https://github.com/bharadwaj-pendyala/papa/issues/23))
+- GitLab Code Quality reports ([#22](https://github.com/bharadwaj-pendyala/papa/issues/22))
 - Built-in `--suggest` workflow for LLM-assisted rewrites
 - HTML and reStructuredText ingestion
 - Optional integrations with tools such as `proselint`, `alex`, and `vale`

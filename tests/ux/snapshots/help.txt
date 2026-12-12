@@ -1,7 +1,8 @@
 $ --help
 [exit 0]
 --- stdout
-usage: papa [-h] [--report {cli,concise,json,html,sarif,github,markdown}]
+usage: papa [-h]
+            [--report {cli,concise,json,html,sarif,github,markdown,junit}]
             [-o FILE] [--max-grade N] [--baseline REF] [--max-regression N]
             [--exclude GLOB] [--format {md,mdx,txt}] [--stdin-filename NAME]
             [--all] [--allow-empty] [--summary] [-q]
@@ -17,7 +18,7 @@ positional arguments:
 
 options:
   -h, --help            show this help message and exit
-  --report {cli,concise,json,html,sarif,github,markdown}
+  --report {cli,concise,json,html,sarif,github,markdown,junit}
                         output format (default: cli)
   -o, --output FILE     write the report to FILE
   --max-grade N         exit 1 if a file's consensus grade is above N
@@ -52,6 +53,7 @@ Examples:
   papa docs/ --report sarif -o papa.sarif
   papa docs/ --report github           annotations in GitHub Actions
   papa docs/ --report markdown         a job summary or PR comment
+  papa docs/ --max-grade 8 --report junit -o papa.xml
 
 Config:
   papa reads [papa] from the nearest papa.toml, or [tool.papa] from

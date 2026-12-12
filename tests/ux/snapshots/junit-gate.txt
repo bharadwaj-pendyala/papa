@@ -1,0 +1,13 @@
+$ easy.txt hard.md --max-grade 8 --report junit
+[exit 1]
+--- stdout
+<testsuite name="papa" tests="2" failures="1" errors="0" skipped="0">
+  <testcase classname="papa" name="easy.txt" file="easy.txt" />
+  <testcase classname="papa" name="hard.md" file="hard.md">
+    <failure type="max-grade" message="grade 34.6 is above --max-grade 8">grade 34.6 is above --max-grade 8</failure>
+    <system-out>1:1 [very-hard-sentence] Very hard to read (grade 18+)
+1:151 [adverb] Adverb: 'consistently'</system-out>
+  </testcase>
+</testsuite>
+--- stderr
+

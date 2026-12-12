@@ -1,0 +1,6 @@
+$ easy.txt --report junit -o {out}/papa.xml
+[exit 0]
+--- stdout
+
+--- stderr
+papa: wrote {out}/papa.xml

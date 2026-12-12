@@ -7,10 +7,11 @@ from .concise import render as concise
 from .github import render as github
 from .html import render as html
 from .json_report import render as json
+from .junit import render as junit
 from .markdown import render as markdown
 from .sarif import render as sarif
 
 REPORTERS = {
     "cli": cli, "concise": concise, "json": json, "html": html,
-    "sarif": sarif, "github": github, "markdown": markdown,
+    "sarif": sarif, "github": github, "markdown": markdown, "junit": junit,
 }

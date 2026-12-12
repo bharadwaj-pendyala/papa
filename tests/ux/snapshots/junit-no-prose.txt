@@ -1,0 +1,14 @@
+$ code-only.md missing.md --report junit
+[exit 2]
+--- stdout
+<testsuite name="papa" tests="2" failures="0" errors="1" skipped="1">
+  <testcase classname="papa" name="code-only.md" file="code-only.md">
+    <skipped message="no prose found (only code or markup)" />
+  </testcase>
+  <testcase classname="papa" name="missing.md" file="missing.md">
+    <error type="input" message="no such file or directory">no such file or directory</error>
+  </testcase>
+</testsuite>
+--- stderr
+papa: missing.md: no such file or directory
+papa: skipped code-only.md: no prose found (only code or markup)

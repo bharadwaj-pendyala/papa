@@ -1,11 +1,12 @@
 import json
+import xml.etree.ElementTree as ET
 
 import pytest
 
 from papa import analyze
 from papa.models import Run
 from papa.reporters import REPORTERS
-from papa.reporters.common import LineIndex
+from papa.reporters.common import LineIndex, gate_message
 
 
 def _rescan(source: str, offset: int) -> tuple[int, int]:
@@ -24,6 +25,51 @@ PASSIVE_TWICE = "The plan was approved by the board.\nThe budget was cut.\n"
 
 def _run(*analyses, errors=(), max_grade=None):
     return Run(analyses=list(analyses), skipped=[], errors=list(errors), max_grade=max_grade)
+
+
+def test_junit_keeps_findings_advisory_and_counts_each_input_once():
+    doc = analyze(PASSIVE_TWICE, path='docs/a & "b" <c>.md', max_grade=100)
+    run = _run(doc, errors=[("missing.md", "missing <file> & bad\x00name")], max_grade=100)
+    run.skipped.append(("code.md", "no prose found"))
+    suite = ET.fromstring(REPORTERS["junit"](run))
+
+    assert suite.tag == "testsuite" and suite.get("name") == "papa"
+    assert [suite.get(k) for k in ("tests", "failures", "errors", "skipped")] == ["3", "0", "1", "1"]
+    cases = {case.get("name"): case for case in suite.findall("testcase")}
+    assert len(suite.findall("testcase")) == 3
+    assert cases[doc.path].find("failure") is None
+    output = cases[doc.path].findtext("system-out")
+    assert output and doc.findings
+    for finding in doc.findings:
+        line, col = _rescan(doc.source, finding.start)
+        assert f"{line}:{col}" in output and finding.message in output and finding.category in output
+    error = cases["missing.md"].find("error")
+    assert error is not None
+    assert "missing <file> & bad\ufffdname" in (error.get("message", "") + (error.text or ""))
+    assert cases["code.md"].find("skipped") is not None
+
+
+def test_junit_reserves_real_names_before_numbering_duplicates_after_xml_cleanup():
+    path = "docs/a\ufffd.md"
+    run = _run(analyze(PASSIVE_TWICE, path="docs/a\x01.md"),
+               errors=[("docs/a\x02.md", "missing"), (f"{path} (2)", "missing")])
+    run.skipped.append((path, "no prose found"))
+    cases = ET.fromstring(REPORTERS["junit"](run)).findall("testcase")
+    assert [c.get("name") for c in cases] == [path, f"{path} (3)", f"{path} (4)", f"{path} (2)"]
+    assert [c.get("file") for c in cases] == [path, path, path, f"{path} (2)"]
+
+
+@pytest.mark.parametrize("options, rule", [
+    ({"max_grade": 0}, "max-grade"),
+    ({"baseline": 0, "max_regression": 0}, "max-regression"),
+])
+def test_junit_reports_the_failed_gate(options, rule):
+    doc = analyze(PASSIVE_TWICE, path="docs/page.md", **options)
+    suite = ET.fromstring(REPORTERS["junit"](_run(doc, max_grade=options.get("max_grade"))))
+    assert suite.get("failures") == "1"
+    failure = suite.find("testcase/failure")
+    assert failure is not None and failure.get("type") == rule
+    assert gate_message(doc.score) in (failure.get("message", "") + (failure.text or ""))
 
 
 def _sarif(run):
