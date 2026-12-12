@@ -97,9 +97,10 @@ Tips
 Each finding starts with `line:column`. The grade is the mean of three
 readability formulas, shown as a US school grade.
 
-Papa grades prose only. It ignores code, HTML and JSX tags, MDX imports, link
-URLs, images, badges, and emphasis marks. Each list item, heading, and table
-cell counts as its own unit, and short headings or labels are not graded.
+Papa grades prose only. It ignores code, HTML and JSX tags (including regular
+expressions in MDX props), MDX imports, link URLs, images, badges, and emphasis
+marks. Each list item, heading, and table cell counts as its own unit.
+Short headings and labels are not graded.
 
 A folder or glob finds `.md`, `.mdx`, and `.txt` files. It skips hidden
 folders, `node_modules`, `LICENSES`, files that git ignores, and files that
