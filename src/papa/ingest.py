@@ -183,8 +183,8 @@ _TAG_NAME = re.compile(r"</?[A-Za-z$_][\w$.:-]*(?=[\s/>])|<>|</>")
 
 def _jsx_spans(text: str, code: list[tuple[int, int]]) -> list[tuple[int, int]]:
     """Spans of JSX tags and {expressions} in MDX, outside code."""
-    # Scan a copy with code blanked out, so braces and quotes in code never count.
-    text = _mask(text, code, " ")
+    # A masked template literal is still an operand if a division follows it.
+    text = _mask(text, code, "x")
     spans, i, n = [], 0, len(text)
     while i < n:
         end = -1
@@ -254,21 +254,48 @@ def _element_end(text: str, i: int) -> int:
     return -1
 
 
+def _regex_end(text: str, i: int) -> int:
+    """Find the closing slash outside escapes and character classes on this line."""
+    k, in_class = i + 1, False
+    while k < len(text) and text[k] not in "\r\n\u2028\u2029":
+        if text[k] == "\\":
+            if k + 1 < len(text) and text[k + 1] in "\r\n\u2028\u2029":
+                return -1
+            k += 2
+            continue
+        if text[k] == "[":
+            in_class = True
+        elif text[k] == "]":
+            in_class = False
+        elif text[k] == "/" and not in_class:
+            return k + 1
+        k += 1
+    return -1
+
+
+_JS_WORD = re.compile(r"[\w$]+")
+
+
 def _brace_end(text: str, i: int) -> int:
     depth, k = 0, i
+    expect_value = True
+    after_dot = False
     while k < len(text):
         ch = text[k]
         if ch in "\"'":
             k = _string_end(text, k, stop_at_newline=True)
+            expect_value = False
             continue
         if ch == "`":
             k = _template_literal_end(text, k)
+            expect_value = False
             continue
         if ch == "<" and _TAG_NAME.match(text, k):
             # JSX inside an expression: its text is not JavaScript, so an apostrophe is not a quote.
             end = _element_end(text, k)
             if end != -1:
                 k = end
+                expect_value = False
                 continue
         if text.startswith("//", k):
             close = text.find("\n", k)
@@ -278,6 +305,26 @@ def _brace_end(text: str, i: int) -> int:
             close = text.find("*/", k + 2)
             k = len(text) if close == -1 else close + 2
             continue
+        if ch == "/" and expect_value:
+            end = _regex_end(text, k)
+            if end != -1:
+                k = end
+                expect_value = False
+                continue
+        if word := _JS_WORD.match(text, k):
+            # In "if (x) return /.../" return starts a value, but obj.return does not.
+            expect_value = not after_dot and word.group() in {
+                "return", "throw", "typeof", "void", "case", "yield", "await",
+            }
+            after_dot = False
+            k = word.end()
+            continue
+        if text.startswith(("++", "--"), k):
+            k += 2
+            continue
+        if not ch.isspace():
+            after_dot = ch == "."
+            expect_value = ch in "{([,:;?=+-*/%&|^!~<>"
         if ch == "{":
             depth += 1
         elif ch == "}":

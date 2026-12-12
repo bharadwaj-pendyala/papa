@@ -210,6 +210,31 @@ def test_a_jsx_fragment_keeps_its_prose():
     assert "Read the migration guide." in _graded(mdx, "mdx")
 
 
+def test_regex_literals_in_mdx_props_are_not_prose():
+    for pattern in (r'/[^"]+/', r"/[/'\]}]/gi", r"/\//", r"/a{2}\/b/"):
+        mdx = f'<Example pattern={{{pattern}}} /> Read this.'
+        clean, offsets = ingest(mdx, "mdx")
+        assert clean.strip() == "Read this."
+        assert offsets.to_original(clean.index("Read")) == mdx.index("Read")
+
+
+def test_mdx_division_does_not_eat_the_next_tag_or_its_prose():
+    for ratio in ("width / height", "width /* pixels */ / 2", "n++ / 2", "count() / 2",
+                  "`4` / 2", "obj.return / 2", "obj. /* field */ return / 2", "a / b / c"):
+        mdx = f'<X ratio={{{ratio}}} /> Keep this. <X pattern={{/x/}} />'
+        assert _graded(mdx, "mdx").strip() == "Keep this."
+
+
+def test_regex_after_a_comment_and_inside_a_callback():
+    mdx = """<X test={value => { return /* matcher */ /[^"]+/.test(value) }} /> Read this."""
+    assert _graded(mdx, "mdx").strip() == "Read this."
+
+
+def test_regex_after_return_in_an_unbraced_if():
+    mdx = "<Example test={x => { if (x) return /[^}]+/.test(x); return false; }} /> Keep this."
+    assert _graded(mdx, "mdx").strip() == "Keep this."
+
+
 def test_jsx_text_with_an_apostrophe_inside_an_expression_is_stripped():
     mdx = "Before.\n\n{ready && <span>You're ready.</span>}\n\nAfter the check.\n"
     clean = _graded(mdx, "mdx")
