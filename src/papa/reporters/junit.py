@@ -22,6 +22,7 @@ def render(run: Run, *, color: bool = False, width: int = 80, details: bool = Tr
     )
 
     def testcase(path: str) -> ET.Element:
+        path = _INVALID_XML.sub("\ufffd", path)
         return ET.SubElement(suite, "testcase", classname="papa", name=path, file=path)
 
     for analysis in run.analyses:
@@ -41,6 +42,18 @@ def render(run: Run, *, color: bool = False, width: int = 80, details: bool = Tr
         ET.SubElement(testcase(path), "skipped", message=reason)
     for path, message in run.errors:
         ET.SubElement(testcase(path), "error", type="input", message=message).text = message
+
+    # CI can drop a repeated name. Reserve real labels such as "guide.md (2)" first.
+    reserved = {case.attrib["name"] for case in suite}
+    counts: dict[str, int] = {}
+    for case in suite:
+        name = case.attrib["name"]
+        n = counts.get(name, 0) + 1
+        if n > 1:
+            while f"{name} ({n})" in reserved:
+                n += 1
+            case.set("name", f"{name} ({n})")
+        counts[name] = n
 
     ET.indent(suite)
     return _INVALID_XML.sub("\ufffd", ET.tostring(suite, encoding="unicode")) + "\n"

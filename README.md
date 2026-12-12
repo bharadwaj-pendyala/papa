@@ -271,7 +271,9 @@ Run `papa docs/ --max-grade 8 --report junit -o papa.xml` and publish
 gets a test case. A failed `--max-grade` or `--max-regression` gate produces
 a failure with the grade. Files without prose are skipped and input errors
 appear as errors. Findings are advisory in every report. In JUnit they
-appear in the file's `system-out` with line and column numbers.
+appear in the file's `system-out` with line and column numbers. If inputs share
+a name, later cases get a numeric suffix such as `(2)`. The `file` attribute
+keeps the input path.
 
 ## 🤖 Agents
 

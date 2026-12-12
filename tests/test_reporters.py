@@ -49,6 +49,16 @@ def test_junit_keeps_findings_advisory_and_counts_each_input_once():
     assert cases["code.md"].find("skipped") is not None
 
 
+def test_junit_reserves_real_names_before_numbering_duplicates_after_xml_cleanup():
+    path = "docs/a\ufffd.md"
+    run = _run(analyze(PASSIVE_TWICE, path="docs/a\x01.md"),
+               errors=[("docs/a\x02.md", "missing"), (f"{path} (2)", "missing")])
+    run.skipped.append((path, "no prose found"))
+    cases = ET.fromstring(REPORTERS["junit"](run)).findall("testcase")
+    assert [c.get("name") for c in cases] == [path, f"{path} (3)", f"{path} (4)", f"{path} (2)"]
+    assert [c.get("file") for c in cases] == [path, path, path, f"{path} (2)"]
+
+
 @pytest.mark.parametrize("options, rule", [
     ({"max_grade": 0}, "max-grade"),
     ({"baseline": 0, "max_regression": 0}, "max-regression"),
