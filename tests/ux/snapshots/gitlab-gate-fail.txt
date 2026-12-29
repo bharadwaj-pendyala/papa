@@ -1,0 +1,43 @@
+$ hard.md --max-grade 8 --report gitlab
+[exit 1]
+--- stdout
+[
+  {
+    "description": "grade 34.6 is above --max-grade 8",
+    "check_name": "max-grade",
+    "fingerprint": "a8b9bb4b133d98c1ffb3d930ba91904ca18400c43c6c55a43121358ca1b83122",
+    "severity": "major",
+    "location": {
+      "path": "hard.md",
+      "lines": {
+        "begin": 1
+      }
+    }
+  },
+  {
+    "description": "Very hard to read (grade 18+)",
+    "check_name": "very-hard-sentence",
+    "fingerprint": "d32d5b2df5c921583d77a51b9541e0494999490570db1cfedfb2eff1b46b8290",
+    "severity": "minor",
+    "location": {
+      "path": "hard.md",
+      "lines": {
+        "begin": 1
+      }
+    }
+  },
+  {
+    "description": "Adverb: 'consistently'",
+    "check_name": "adverb",
+    "fingerprint": "06abbd0210ff49cbb0cad200525418b280c43a7dd411ce05553ec2cd4e1d8eae",
+    "severity": "info",
+    "location": {
+      "path": "hard.md",
+      "lines": {
+        "begin": 1
+      }
+    }
+  }
+]
+--- stderr
+
