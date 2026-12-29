@@ -75,3 +75,28 @@ def test_markdown_caps_detailed_files():
     out = REPORTERS["markdown"](_run(*analyses))
     assert out.count("<details") == 20
     assert "5 more files with findings" in out
+
+
+def test_gitlab_reports_gate_and_findings_on_source_lines():
+    analysis = analyze(PASSIVE_TWICE, path="./docs/meeting notes.md", max_grade=0)
+    gate, first, second = json.loads(REPORTERS["gitlab"](_run(analysis, max_grade=0)))
+    assert (gate["check_name"], gate["severity"]) == ("max-grade", "major")
+    assert "--max-grade 0" in gate["description"]
+    assert first["check_name"] == "passive"
+    assert first["description"] == analysis.findings[0].message
+    assert first["severity"] == "minor"
+    assert second["location"] == {"path": "docs/meeting notes.md", "lines": {"begin": 2}}
+
+
+def test_gitlab_fingerprints_survive_line_moves_and_distinguish_repeats(tmp_path, monkeypatch):
+    monkeypatch.chdir(tmp_path)
+    text = "The plan was approved by the board.\n" * 2
+
+    def fingerprints(source, path):
+        report = REPORTERS["gitlab"](_run(analyze(source, path=path)))
+        return [item["fingerprint"] for item in json.loads(report)]
+
+    ids = fingerprints(text, "a.md")
+    assert len(set(ids)) == 2
+    assert fingerprints("\n" + text, str(tmp_path / "a.md")) == ids
+    assert set(ids).isdisjoint(fingerprints(text, "b.md"))

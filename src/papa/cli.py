@@ -43,7 +43,7 @@ Exit codes:
 
 
 # Machine formats always write a document, even when no file had prose.
-_ALWAYS_EMIT = ("json", "html", "sarif", "markdown", "github")
+_ALWAYS_EMIT = ("json", "html", "sarif", "markdown", "github", "gitlab")
 
 
 class _HelpFormatter(argparse.RawDescriptionHelpFormatter):
