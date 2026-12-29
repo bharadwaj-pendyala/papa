@@ -263,10 +263,15 @@ pipx run --spec papa-lint papa README.md docs/ --baseline origin/main --report c
 | `html` | A self-contained page with highlights. |
 | `sarif` | GitHub code scanning and other SARIF viewers. |
 | `github` | Annotations from any GitHub Actions step. |
+| `gitlab` | GitLab Code Quality findings on merge requests. |
 | `markdown` | A job summary or PR comment. |
 
 In every report, findings are advice. Only a failed `--max-grade` or
 `--max-regression` gate is an error.
+
+Run `papa docs/ --report gitlab -o gl-code-quality-report.json` from the
+root of your repo. In GitLab CI, set `artifacts:reports:codequality` to that
+file. Failed gates have severity `major`. Other findings use `minor` or `info`.
 
 ## 🤖 Agents
 
@@ -365,7 +370,7 @@ print(result.score.verdict)
 ## 🗺️ Roadmap
 
 - Per-category budgets for agents, such as a maximum count of passive verbs ([#2](https://github.com/bharadwaj-pendyala/papa/issues/2))
-- GitLab Code Quality and JUnit reports ([#22](https://github.com/bharadwaj-pendyala/papa/issues/22), [#23](https://github.com/bharadwaj-pendyala/papa/issues/23))
+- JUnit reports ([#23](https://github.com/bharadwaj-pendyala/papa/issues/23))
 - Built-in `--suggest` workflow for LLM-assisted rewrites
 - HTML and reStructuredText ingestion
 - Optional integrations with tools such as `proselint`, `alex`, and `vale`

@@ -1,7 +1,7 @@
 $ 
 [exit 0 tty 100 cols]
 --- stdout
-usage: papa [-h] [--report {cli,concise,json,html,sarif,github,markdown}] [-o FILE]
+usage: papa [-h] [--report {cli,concise,json,html,sarif,github,gitlab,markdown}] [-o FILE]
             [--max-grade N] [--baseline REF] [--max-regression N] [--exclude GLOB]
             [--format {md,mdx,txt}] [--stdin-filename NAME] [--all] [--allow-empty] [--summary]
             [-q] [--color {auto,always,never}] [--config FILE] [--no-config] [--version]
@@ -14,7 +14,7 @@ positional arguments:
 
 options:
   -h, --help            show this help message and exit
-  --report {cli,concise,json,html,sarif,github,markdown}
+  --report {cli,concise,json,html,sarif,github,gitlab,markdown}
                         output format (default: cli)
   -o, --output FILE     write the report to FILE
   --max-grade N         exit 1 if a file's consensus grade is above N

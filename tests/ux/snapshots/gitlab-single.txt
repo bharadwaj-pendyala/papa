@@ -1,0 +1,103 @@
+$ all-findings.md --report gitlab
+[exit 0]
+--- stdout
+[
+  {
+    "description": "Passive voice: 'was shipped'",
+    "check_name": "passive",
+    "fingerprint": "ee5dcb5cb8656804a83c180d95ae9f3e155ef56802a55ee2df4e72c609e03671",
+    "severity": "minor",
+    "location": {
+      "path": "all-findings.md",
+      "lines": {
+        "begin": 7
+      }
+    }
+  },
+  {
+    "description": "Complex phrase: 'in order to', consider 'to'",
+    "check_name": "complex-phrase",
+    "fingerprint": "b55f0cd1c1208101634e9b4bf70d6b8f9afdfb2d0a3e1366b02ad22915c96741",
+    "severity": "minor",
+    "location": {
+      "path": "all-findings.md",
+      "lines": {
+        "begin": 7
+      }
+    }
+  },
+  {
+    "description": "Adverb: 'basically'",
+    "check_name": "adverb",
+    "fingerprint": "0e75b6123298ca355628ba90abfd36e08110031436e948ce4c257beb491f6731",
+    "severity": "info",
+    "location": {
+      "path": "all-findings.md",
+      "lines": {
+        "begin": 8
+      }
+    }
+  },
+  {
+    "description": "Adverb: 'really'",
+    "check_name": "adverb",
+    "fingerprint": "32f4639339c66fcba6dc1b200af5472954deb1bdaa122d1d68d53bd6d174f075",
+    "severity": "info",
+    "location": {
+      "path": "all-findings.md",
+      "lines": {
+        "begin": 8
+      }
+    }
+  },
+  {
+    "description": "Very hard to read (grade 18+)",
+    "check_name": "very-hard-sentence",
+    "fingerprint": "5e0710b12c52b35a3fbf80bbeb02d6d0a875c686f5eb58ae77629869f93635e9",
+    "severity": "minor",
+    "location": {
+      "path": "all-findings.md",
+      "lines": {
+        "begin": 15
+      }
+    }
+  },
+  {
+    "description": "Complex phrase: 'Due to the fact that', consider 'because'",
+    "check_name": "complex-phrase",
+    "fingerprint": "370b44b0565989d6d70cc2093f9ab3f7ea87a29def261c0aaf547a6d3cbab46e",
+    "severity": "minor",
+    "location": {
+      "path": "all-findings.md",
+      "lines": {
+        "begin": 15
+      }
+    }
+  },
+  {
+    "description": "Adverb: 'consistently'",
+    "check_name": "adverb",
+    "fingerprint": "4fe8f00d123ce3b316658e4465d1db185d2f364f1b4445e10dd8d9200eabbf45",
+    "severity": "info",
+    "location": {
+      "path": "all-findings.md",
+      "lines": {
+        "begin": 15
+      }
+    }
+  },
+  {
+    "description": "Passive voice: 'was postponed'",
+    "check_name": "passive",
+    "fingerprint": "4f5213d8fd046e91d12dcafc79edcdf31fcc7374e3d57e1f81fabe751a79e8ba",
+    "severity": "minor",
+    "location": {
+      "path": "all-findings.md",
+      "lines": {
+        "begin": 15
+      }
+    }
+  }
+]
+--- stderr
+
